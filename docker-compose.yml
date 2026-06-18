@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  api:
+    image: crn-backend-api:latest
+    container_name: crn_backend_api_container
+    build:
+      context: .
+      dockerfile: src/API/Dockerfile
+    ports:
+      - "7099:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=CRNDb;User Id=sa;Password=YourSecurePassword2026!;TrustServerCertificate=True;
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: crn_sql_server_container
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=YourSecurePassword2026!
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "YourSecurePassword2026!", "-Q", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
